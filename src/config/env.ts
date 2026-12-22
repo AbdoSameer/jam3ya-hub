@@ -14,6 +14,9 @@ const envSchema = z
       .refine((value) => MONGODB_URI_PATTERN.test(value), {
         message: 'must be a MongoDB connection string (mongodb:// or mongodb+srv://)',
       }),
+    REDIS_URL: z.string().url().default('redis://127.0.0.1:6379'),
+    JWT_ACCESS_SECRET: z.string().min(32).default('development-only-secret-change-this-32'),
+    CORS_ORIGIN: z.string().url().default('http://localhost:3000'),
   })
   .superRefine((env, context) => {
     if (env.NODE_ENV === 'production' && PLACEHOLDER_PATTERN.test(env.MONGODB_URI)) {

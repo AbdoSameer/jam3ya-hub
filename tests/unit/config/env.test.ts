@@ -28,6 +28,9 @@ describe('loadEnv', () => {
       NODE_ENV: 'development',
       PORT: 3000,
       MONGODB_URI: VALID_URI,
+      REDIS_URL: 'redis://127.0.0.1:6379',
+      JWT_ACCESS_SECRET: 'development-only-secret-change-this-32',
+      CORS_ORIGIN: 'http://localhost:3000',
     });
   });
 
@@ -42,6 +45,9 @@ describe('loadEnv', () => {
       NODE_ENV: 'production',
       PORT: 8080,
       MONGODB_URI: 'mongodb+srv://cluster0.abcde.mongodb.net/jam3ya_hub',
+      REDIS_URL: 'redis://127.0.0.1:6379',
+      JWT_ACCESS_SECRET: 'development-only-secret-change-this-32',
+      CORS_ORIGIN: 'http://localhost:3000',
     });
   });
 

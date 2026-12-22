@@ -26,7 +26,11 @@
     "db:sync-indexes": "tsx --env-file-if-exists=.env src/syncIndexes.ts"
   },
   "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
     "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "ioredis": "^6.2.0",
     "mongoose": "^9.13.6",
     "morgan": "^1.12.1",
     "winston": "^3.19.0",
@@ -34,6 +38,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/morgan": "^1.9.10",
     "@types/node": "^24.19.5",
