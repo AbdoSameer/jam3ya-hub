@@ -20,6 +20,7 @@ export function createApiContainer(env: Env): ApiContainer {
   const mongoConnection = new MongoConnection({
     uri: env.MONGODB_URI,
     logger,
+    autoIndex: env.NODE_ENV !== 'production',
   });
 
   const app = createApp({

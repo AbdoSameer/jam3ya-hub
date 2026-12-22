@@ -6,6 +6,7 @@ export interface MongoConnectionOptions {
   uri: string;
   logger: Logger;
   serverSelectionTimeoutMS?: number;
+  autoIndex?: boolean;
 }
 
 const DEFAULT_SERVER_SELECTION_TIMEOUT_MS = 10_000;
@@ -16,6 +17,7 @@ export class MongoConnection {
   private readonly uri: string;
   private readonly logger: Logger;
   private readonly serverSelectionTimeoutMS: number;
+  private readonly autoIndex: boolean | undefined;
   private closing = false;
 
   constructor(options: MongoConnectionOptions, client: typeof mongoose = mongoose) {
@@ -25,6 +27,7 @@ export class MongoConnection {
     this.logger = options.logger;
     this.serverSelectionTimeoutMS =
       options.serverSelectionTimeoutMS ?? DEFAULT_SERVER_SELECTION_TIMEOUT_MS;
+    this.autoIndex = options.autoIndex;
 
     this.registerEventHandlers();
   }
@@ -55,6 +58,7 @@ export class MongoConnection {
     this.closing = false;
     await this.client.connect(this.uri, {
       serverSelectionTimeoutMS: this.serverSelectionTimeoutMS,
+      ...(this.autoIndex === undefined ? {} : { autoIndex: this.autoIndex }),
     });
   }
 

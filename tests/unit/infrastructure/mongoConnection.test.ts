@@ -68,6 +68,27 @@ describe('MongoConnection', () => {
     });
   });
 
+  it('passes autoIndex to the driver when it is configured', async () => {
+    const { client, rawClient } = createFakeClient();
+    const { logger } = createTestLogger();
+    const mongo = new MongoConnection(
+      {
+        uri: 'mongodb://127.0.0.1:27017/jam3ya_hub',
+        logger,
+        serverSelectionTimeoutMS: 5000,
+        autoIndex: false,
+      },
+      client,
+    );
+
+    await mongo.connect();
+
+    expect(rawClient.connect).toHaveBeenCalledWith('mongodb://127.0.0.1:27017/jam3ya_hub', {
+      serverSelectionTimeoutMS: 5000,
+      autoIndex: false,
+    });
+  });
+
   it('logs intentional disconnects at info level and updates connection state', async () => {
     const { client, rawClient } = createFakeClient();
     const { logger, entries } = createTestLogger();
