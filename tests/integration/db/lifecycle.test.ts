@@ -118,6 +118,19 @@ describe('MongoDB circle lifecycle', () => {
       recipientTurnId: turnOne,
       amount: contribution * turnIds.length,
     });
+    await expectAppError(
+      voidPayment.execute({
+        actorId: organizerId,
+        circleId,
+        paymentId: replacement.payment.id,
+        reason: 'Attempt after payout',
+      }),
+      {
+        statusCode: 409,
+        code: 'CONFLICT',
+        message: 'Payments cannot be voided after the payout is recorded',
+      },
+    );
     const firstClose = await close();
     expect(firstClose.closedCycleNumber).toBe(1);
     expect(firstClose.circle).toMatchObject({ status: 'active', currentCycle: 2 });

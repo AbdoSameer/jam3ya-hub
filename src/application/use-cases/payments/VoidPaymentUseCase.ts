@@ -5,6 +5,7 @@ import type { Clock } from '../../ports/Clock';
 import type { CircleRepository } from '../../ports/repositories/CircleRepository';
 import type { MembershipRepository } from '../../ports/repositories/MembershipRepository';
 import type { PaymentRepository } from '../../ports/repositories/PaymentRepository';
+import type { PayoutRepository } from '../../ports/repositories/PayoutRepository';
 import { requireOrganizer } from '../shared/circleAccess';
 
 const MAX_VOID_REASON_LENGTH = 500;
@@ -24,6 +25,7 @@ export interface VoidPaymentDependencies {
   circles: CircleRepository;
   memberships: MembershipRepository;
   payments: PaymentRepository;
+  payouts: PayoutRepository;
   clock: Clock;
 }
 
@@ -60,6 +62,13 @@ export class VoidPaymentUseCase {
     }
     if (payment.cycleNumber !== circle.currentCycle) {
       throw new ConflictError('Payments from a closed cycle cannot be voided');
+    }
+    const payout = await this.deps.payouts.findByCircleAndCycle(
+      input.circleId,
+      payment.cycleNumber,
+    );
+    if (payout) {
+      throw new ConflictError('Payments cannot be voided after the payout is recorded');
     }
 
     const voided: Payment = {

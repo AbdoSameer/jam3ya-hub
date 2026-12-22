@@ -163,6 +163,32 @@ describe('VoidPaymentUseCase', () => {
     ).resolves.toMatchObject({ status: 'confirmed' });
   });
 
+  it('rejects voiding a current-cycle payment after the payout is recorded', async () => {
+    const scenario = await createCircleScenario({ activate: true });
+    const recorded = await recordOnePayment(scenario);
+    await new RecordPayoutUseCase(scenario).execute({
+      actorId: scenario.organizerId,
+      circleId: scenario.circleId,
+    });
+
+    await expectAppError(
+      new VoidPaymentUseCase(scenario).execute({
+        actorId: scenario.organizerId,
+        circleId: scenario.circleId,
+        paymentId: recorded.payment.id,
+        reason: 'Correction',
+      }),
+      {
+        statusCode: 409,
+        code: 'CONFLICT',
+        message: 'Payments cannot be voided after the payout is recorded',
+      },
+    );
+    await expect(
+      scenario.payments.findByIdForCircle(recorded.payment.id, scenario.circleId),
+    ).resolves.toMatchObject({ status: 'confirmed' });
+  });
+
   it('rejects voiding while the circle is not active', async () => {
     const scenario = await createCircleScenario({ activate: true });
     const recorded = await recordOnePayment(scenario);
