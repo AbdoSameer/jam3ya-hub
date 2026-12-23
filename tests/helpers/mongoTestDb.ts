@@ -4,6 +4,7 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { syncAllIndexes } from '../../src/infrastructure/db/models';
 
 export interface MongoTestDb {
+  uri: string;
   clear(): Promise<void>;
   stop(): Promise<void>;
 }
@@ -22,6 +23,7 @@ export async function setupMongoTestDb(): Promise<MongoTestDb> {
   await syncAllIndexes();
 
   return {
+    uri: replSet.getUri('jam3ya_test'),
     async clear(): Promise<void> {
       const db = mongoose.connection.db;
       if (!db) {

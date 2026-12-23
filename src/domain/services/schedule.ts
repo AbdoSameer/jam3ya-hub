@@ -175,3 +175,35 @@ export function dueDateForCycle(
   const localDue = addFrequency(cairoWallClock(startDate), frequency, cycleNumber - 1);
   return cairoWallClockToUtc(localDue);
 }
+
+function formatDateKey(year: number, month: number, day: number): string {
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** Returns the `YYYY-MM-DD` calendar date of an instant in Africa/Cairo. */
+export function cairoDateKey(instant: Date): string {
+  if (!(instant instanceof Date) || Number.isNaN(instant.getTime())) {
+    throw new BadRequestError('Date must be a valid date');
+  }
+  const wall = cairoWallClock(instant);
+  return formatDateKey(wall.year, wall.month, wall.day);
+}
+
+/**
+ * Returns the Cairo calendar date on which a reminder for the given cycle
+ * should be sent: `daysBeforeDue` calendar days before the due date.
+ */
+export function reminderDateKeyForCycle(
+  startDate: Date,
+  frequency: CircleFrequency,
+  cycleNumber: number,
+  daysBeforeDue: number,
+): string {
+  if (!Number.isSafeInteger(daysBeforeDue) || daysBeforeDue < 0 || daysBeforeDue > 30) {
+    throw new BadRequestError('Reminder days before due must be an integer between 0 and 30');
+  }
+  const dueDate = dueDateForCycle(startDate, frequency, cycleNumber);
+  const wall = cairoWallClock(dueDate);
+  const shifted = new Date(Date.UTC(wall.year, wall.month - 1, wall.day - daysBeforeDue));
+  return formatDateKey(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, shifted.getUTCDate());
+}

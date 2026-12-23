@@ -8,5 +8,6 @@ export interface PaymentRepository {
     cycleNumber: number,
   ): Promise<Payment | null>;
   findConfirmedByCircleAndCycle(circleId: string, cycleNumber: number): Promise<Payment[]>;
+  findByCircleId(circleId: string): Promise<Payment[]>;
   save(payment: Payment): Promise<void>;
 }

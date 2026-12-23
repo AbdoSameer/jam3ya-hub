@@ -33,6 +33,19 @@ export class MongoPayoutRepository implements PayoutRepository {
     return record ? toDomain(record) : null;
   }
 
+  async findByCircleId(circleId: string): Promise<Payout[]> {
+    const circleObjectId = parseObjectId(circleId);
+    if (!circleObjectId) {
+      return [];
+    }
+
+    const records = await PayoutModel.find({ circleId: circleObjectId })
+      .sort({ cycleNumber: 1 })
+      .lean<PayoutRecord[]>()
+      .exec();
+    return records.map(toDomain);
+  }
+
   async save(payout: Payout): Promise<void> {
     const _id = requireObjectId(payout.id, 'payout id');
     const circleId = requireObjectId(payout.circleId, 'circleId');

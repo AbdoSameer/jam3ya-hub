@@ -76,6 +76,19 @@ export class MongoPaymentRepository implements PaymentRepository {
     return records.map(toDomain);
   }
 
+  async findByCircleId(circleId: string): Promise<Payment[]> {
+    const circleObjectId = parseObjectId(circleId);
+    if (!circleObjectId) {
+      return [];
+    }
+
+    const records = await PaymentModel.find({ circleId: circleObjectId })
+      .sort({ cycleNumber: 1, recordedAt: 1 })
+      .lean<PaymentRecord[]>()
+      .exec();
+    return records.map(toDomain);
+  }
+
   async save(payment: Payment): Promise<void> {
     const _id = requireObjectId(payment.id, 'payment id');
     const circleId = requireObjectId(payment.circleId, 'circleId');

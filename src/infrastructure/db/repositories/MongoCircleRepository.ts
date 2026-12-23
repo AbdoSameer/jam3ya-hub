@@ -33,6 +33,17 @@ export class MongoCircleRepository implements CircleRepository {
     return record ? toDomain(record) : null;
   }
 
+  async findActiveWithRemindersEnabled(): Promise<Circle[]> {
+    const records = await CircleModel.find({
+      status: 'active',
+      'reminderSettings.enabled': true,
+    })
+      .sort({ _id: 1 })
+      .lean<CircleRecord[]>()
+      .exec();
+    return records.map(toDomain);
+  }
+
   async save(circle: Circle): Promise<void> {
     const _id = requireObjectId(circle.id, 'circle id');
     await CircleModel.findOneAndUpdate(

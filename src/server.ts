@@ -35,6 +35,7 @@ async function shutdown(
 
   try {
     await closeHttpServer(server, SHUTDOWN_TIMEOUT_MS);
+    await container.close();
     await mongoConnection.disconnect();
     logger.info('Shutdown complete');
     process.exit(0);

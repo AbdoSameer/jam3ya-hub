@@ -44,6 +44,10 @@ function normalizeError(error: unknown): NormalizedError {
     return { statusCode: 400, code: 'INVALID_JSON', message: 'Request body is not valid JSON' };
   }
 
+  if (isRecord(error) && error.type === 'entity.too.large') {
+    return { statusCode: 413, code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' };
+  }
+
   return { statusCode: 500, code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' };
 }
 

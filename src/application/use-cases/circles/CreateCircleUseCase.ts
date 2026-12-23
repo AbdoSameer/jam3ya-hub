@@ -5,6 +5,7 @@ import { toCircleDto, type CircleDto } from '../../dto/circleDto';
 import { toMembershipDto, type MembershipDto } from '../../dto/membershipDto';
 import type { Clock } from '../../ports/Clock';
 import type { IdGenerator } from '../../ports/IdGenerator';
+import type { UnitOfWork } from '../../ports/UnitOfWork';
 import type { CircleRepository } from '../../ports/repositories/CircleRepository';
 import type { MembershipRepository } from '../../ports/repositories/MembershipRepository';
 import {
@@ -31,6 +32,7 @@ export interface CreateCircleOutput {
 export interface CreateCircleDependencies {
   circles: CircleRepository;
   memberships: MembershipRepository;
+  unitOfWork: UnitOfWork;
   clock: Clock;
   ids: IdGenerator;
 }
@@ -69,8 +71,10 @@ export class CreateCircleUseCase {
       createdAt: now,
     };
 
-    await this.deps.circles.save(circle);
-    await this.deps.memberships.save(membership);
+    await this.deps.unitOfWork.runInTransaction(async () => {
+      await this.deps.circles.save(circle);
+      await this.deps.memberships.save(membership);
+    });
 
     return { circle: toCircleDto(circle), membership: toMembershipDto(membership) };
   }

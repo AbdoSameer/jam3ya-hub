@@ -7,9 +7,12 @@ import { AssignTurnsUseCase } from '../../src/application/use-cases/turns/Assign
 import { UserModel } from '../../src/infrastructure/db/models';
 import { MongoUnitOfWork } from '../../src/infrastructure/db/mongoUnitOfWork';
 import { MongoCircleRepository } from '../../src/infrastructure/db/repositories/MongoCircleRepository';
+import { MongoIdempotencyRepository } from '../../src/infrastructure/db/repositories/MongoIdempotencyRepository';
 import { MongoMembershipRepository } from '../../src/infrastructure/db/repositories/MongoMembershipRepository';
+import { MongoOutboxRepository } from '../../src/infrastructure/db/repositories/MongoOutboxRepository';
 import { MongoPaymentRepository } from '../../src/infrastructure/db/repositories/MongoPaymentRepository';
 import { MongoPayoutRepository } from '../../src/infrastructure/db/repositories/MongoPayoutRepository';
+import { MongoRefreshTokenRepository } from '../../src/infrastructure/db/repositories/MongoRefreshTokenRepository';
 import { MongoTurnRepository } from '../../src/infrastructure/db/repositories/MongoTurnRepository';
 import { MongoUserRepository } from '../../src/infrastructure/db/repositories/MongoUserRepository';
 import { ObjectIdGenerator } from '../../src/infrastructure/db/ObjectIdGenerator';
@@ -21,11 +24,14 @@ export const MONGO_START_DATE = new Date('2026-03-10T16:00:00.000Z');
 export interface MongoUseCaseContext {
   unitOfWork: MongoUnitOfWork;
   users: MongoUserRepository;
+  refreshTokens: MongoRefreshTokenRepository;
   circles: MongoCircleRepository;
   memberships: MongoMembershipRepository;
   turns: MongoTurnRepository;
   payments: MongoPaymentRepository;
   payouts: MongoPayoutRepository;
+  outbox: MongoOutboxRepository;
+  idempotency: MongoIdempotencyRepository;
   clock: FixedClock;
   ids: ObjectIdGenerator;
 }
@@ -35,11 +41,14 @@ export function createMongoUseCaseContext(): MongoUseCaseContext {
   return {
     unitOfWork,
     users: new MongoUserRepository(),
+    refreshTokens: new MongoRefreshTokenRepository(),
     circles: new MongoCircleRepository(),
     memberships: new MongoMembershipRepository(),
     turns: new MongoTurnRepository(unitOfWork),
     payments: new MongoPaymentRepository(),
     payouts: new MongoPayoutRepository(),
+    outbox: new MongoOutboxRepository(),
+    idempotency: new MongoIdempotencyRepository(),
     clock: new FixedClock(),
     ids: new ObjectIdGenerator(),
   };
