@@ -25,7 +25,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:sync-indexes": "tsx --env-file-if-exists=.env src/syncIndexes.ts"
+    "db:sync-indexes": "tsx --env-file-if-exists=.env src/syncIndexes.ts",
+    "admin:promote": "tsx --env-file-if-exists=.env src/promoteAdmin.ts"
   },
   "dependencies": {
     "bullmq": "^6.9.1",

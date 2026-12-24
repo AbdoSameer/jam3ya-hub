@@ -6,8 +6,10 @@ import type {
   DeadLetterReplayResult,
 } from '../../../src/application/ports/DeadLetterHandler';
 import { ListDeadLettersUseCase } from '../../../src/application/use-cases/admin/ListDeadLettersUseCase';
+import { PromoteAdminUseCase } from '../../../src/application/use-cases/admin/PromoteAdminUseCase';
 import { ReplayDeadLetterUseCase } from '../../../src/application/use-cases/admin/ReplayDeadLetterUseCase';
 import { expectAppError } from '../../helpers/assertions';
+import { createTestContext, makeUser } from '../../helpers/inMemoryRepositories';
 
 const ENTRY: DeadLetterEntry = {
   id: 'dlq-domain-events-job-1',
@@ -90,5 +92,62 @@ describe('ReplayDeadLetterUseCase', () => {
       },
     );
     expect(handler.replayCalls).toEqual([]);
+  });
+});
+
+describe('PromoteAdminUseCase', () => {
+  it('promotes an existing registered user without exposing its password hash', async () => {
+    const context = createTestContext();
+    context.users.add(makeUser('user-1', { email: 'admin@jam3ya.local' }));
+    const useCase = new PromoteAdminUseCase({ users: context.users, clock: context.clock });
+
+    const result = await useCase.execute({ email: '  ADMIN@jam3ya.local ' });
+
+    expect(result).toEqual({
+      user: { id: 'user-1', email: 'admin@jam3ya.local', platformRole: 'admin' },
+      changed: true,
+    });
+    const stored = await context.users.findById('user-1');
+    expect(stored).toMatchObject({
+      id: 'user-1',
+      email: 'admin@jam3ya.local',
+      passwordHash: 'stored-hash',
+      platformRole: 'admin',
+      createdAt: new Date('2025-12-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-01T10:00:00.000Z'),
+    });
+    expect(JSON.stringify(result)).not.toMatch(/password|stored-hash/i);
+  });
+
+  it('is idempotent for an existing platform admin', async () => {
+    const context = createTestContext();
+    context.users.add(makeUser('admin-1', { email: 'admin@jam3ya.local', platformRole: 'admin' }));
+    const useCase = new PromoteAdminUseCase({ users: context.users, clock: context.clock });
+
+    const result = await useCase.execute({ email: 'admin@jam3ya.local' });
+
+    expect(result).toEqual({
+      user: { id: 'admin-1', email: 'admin@jam3ya.local', platformRole: 'admin' },
+      changed: false,
+    });
+    expect((await context.users.findById('admin-1'))?.updatedAt).toEqual(
+      new Date('2025-12-01T00:00:00.000Z'),
+    );
+  });
+
+  it('never creates missing users and rejects invalid email input', async () => {
+    const context = createTestContext();
+    const useCase = new PromoteAdminUseCase({ users: context.users, clock: context.clock });
+
+    await expectAppError(useCase.execute({ email: 'missing@jam3ya.local' }), {
+      statusCode: 404,
+      code: 'NOT_FOUND',
+      message: 'User not found',
+    });
+    await expectAppError(useCase.execute({ email: 'not-an-email' }), {
+      statusCode: 400,
+      code: 'BAD_REQUEST',
+    });
+    await expect(context.users.findByEmail('missing@jam3ya.local')).resolves.toBeNull();
   });
 });

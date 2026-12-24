@@ -70,4 +70,8 @@ export class MongoConnection {
   isConnected(): boolean {
     return this.connection.readyState === 1;
   }
+
+  get databaseName(): string {
+    return this.connection.name;
+  }
 }
